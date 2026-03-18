@@ -1,510 +1,283 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html class="dark" lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ad-Oracle Pro - 广告素材智能诊断</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #fff;
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
         }
-        .container { max-width: 1200px; margin: 0 auto; }
-        h1 { text-align: center; font-size: 2.5em; margin-bottom: 10px; background: linear-gradient(90deg, #e94560, #f39c12); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .subtitle { text-align: center; color: rgba(255,255,255,0.6); margin-bottom: 30px; }
-        
-        /* 主布局 */
-        .main-grid { display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
-        
-        /* 左侧输入区 */
-        .input-panel {
-            background: rgba(255,255,255,0.05);
-            border-radius: 16px;
-            padding: 25px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        .section-title { font-size: 1.1em; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
-        .section-title .icon { font-size: 1.3em; }
-        
-        /* 图片上传 */
-        .upload-area {
-            border: 2px dashed rgba(255,255,255,0.3);
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-bottom: 20px;
-        }
-        .upload-area:hover { border-color: #e94560; background: rgba(233,69,96,0.1); }
-        .upload-area.has-image { padding: 10px; }
-        .upload-area img { max-width: 100%; max-height: 200px; border-radius: 8px; }
-        .upload-icon { font-size: 3em; margin-bottom: 10px; }
-        .upload-text { color: rgba(255,255,255,0.5); font-size: 0.9em; }
-        
-        /* 输入框 */
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; font-size: 0.85em; color: rgba(255,255,255,0.7); margin-bottom: 6px; }
-        .input-group input, .input-group textarea {
-            width: 100%;
-            padding: 12px;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 8px;
-            color: #fff;
-            font-size: 14px;
-        }
-        .input-group input:focus, .input-group textarea:focus { outline: none; border-color: #e94560; }
-        .input-group textarea { resize: vertical; min-height: 80px; }
-        
-        /* 平台选择 */
-        .platform-select { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-        .platform-btn {
-            padding: 8px 16px;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 20px;
-            color: rgba(255,255,255,0.7);
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.9em;
-        }
-        .platform-btn:hover { border-color: #e94560; }
-        .platform-btn.active { background: #e94560; border-color: #e94560; color: #fff; }
-        
-        /* 分析按钮 */
-        .analyze-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #e94560, #f39c12);
-            border: none;
-            border-radius: 12px;
-            color: #fff;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(233,69,96,0.3); }
-        .analyze-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        
-        /* 右侧结果区 */
-        .result-panel { display: flex; flex-direction: column; gap: 20px; }
-        
-        /* 模块卡片 */
-        .module-card {
-            background: rgba(255,255,255,0.05);
-            border-radius: 16px;
-            border: 1px solid rgba(255,255,255,0.1);
-            overflow: hidden;
-        }
-        .module-header {
-            padding: 15px 20px;
-            background: rgba(255,255,255,0.03);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .module-header .icon { font-size: 1.3em; }
-        .module-header .title { font-weight: 600; }
-        .module-header .badge {
-            margin-left: auto;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 0.75em;
-        }
-        .badge-ready { background: #10b981; color: #fff; }
-        .badge-soon { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); }
-        .module-content { padding: 20px; }
-        
-        /* 图片诊断模块布局 */
-        .diagnosis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        
-        /* 热力图区域 */
-        .heatmap-area {
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            padding: 40px;
-            text-align: center;
-            min-height: 200px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        .heatmap-placeholder { color: rgba(255,255,255,0.3); }
-        .heatmap-placeholder .icon { font-size: 3em; margin-bottom: 10px; }
-        
-        /* 评分区域 */
-        .scores-area { }
-        .score-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        .score-label { width: 80px; font-size: 0.9em; color: rgba(255,255,255,0.7); }
-        .score-bar {
-            flex: 1;
-            height: 8px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 4px;
-            overflow: hidden;
-            margin: 0 10px;
-        }
-        .score-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
-        .score-value { width: 40px; text-align: right; font-weight: 600; }
-        
-        /* 建议区域 */
-        .suggestions { margin-top: 20px; }
-        .suggestion-item {
-            background: rgba(255,255,255,0.03);
-            border-left: 3px solid #e94560;
-            padding: 12px 15px;
-            margin-bottom: 10px;
-            border-radius: 0 8px 8px 0;
-            font-size: 0.9em;
-            line-height: 1.5;
-        }
-        
-        /* 文案模块 */
-        .copywriting-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .copy-tab {
-            padding: 10px 20px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 8px;
-            color: rgba(255,255,255,0.7);
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        .copy-tab:hover { border-color: #e94560; }
-        .copy-tab.active { background: #e94560; border-color: #e94560; color: #fff; }
-        
-        .copywriting-content {
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            padding: 20px;
-            min-height: 150px;
-            position: relative;
-        }
-        .copy-text { white-space: pre-wrap; line-height: 1.8; }
-        .copy-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            padding: 6px 12px;
-            background: rgba(255,255,255,0.1);
-            border: none;
-            border-radius: 6px;
-            color: #fff;
-            cursor: pointer;
-            font-size: 0.8em;
-        }
-        .copy-btn:hover { background: #e94560; }
-        
-        /* 心理学解释 */
-        .psychology-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
-        .psy-tag {
-            padding: 6px 12px;
-            background: rgba(233,69,96,0.2);
-            border-radius: 15px;
-            font-size: 0.85em;
-            color: #f39c12;
-        }
-        
-        /* Viral Score */
-        .viral-score-area { display: flex; align-items: center; gap: 30px; }
-        .viral-score-circle {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            background: conic-gradient(#e94560 0deg, #e94560 var(--score-deg), rgba(255,255,255,0.1) var(--score-deg));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .viral-score-inner {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            background: #1a1a2e;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        .viral-score-value { font-size: 2em; font-weight: 700; }
-        .viral-score-label { font-size: 0.7em; color: rgba(255,255,255,0.5); }
-        .viral-breakdown { flex: 1; }
-        .viral-item { display: flex; align-items: center; margin-bottom: 8px; }
-        .viral-item-label { width: 100px; font-size: 0.85em; color: rgba(255,255,255,0.7); }
-        .viral-item-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin: 0 10px; }
-        .viral-item-fill { height: 100%; border-radius: 3px; background: #e94560; }
-        .viral-item-value { width: 30px; text-align: right; font-size: 0.85em; }
-        
-        /* 情绪热力图占位 */
-        .emotion-heatmap-placeholder {
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            padding: 60px;
-            text-align: center;
-            color: rgba(255,255,255,0.3);
-        }
-        
-        /* 高级模块 */
-        .advanced-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .advanced-item {
-            background: rgba(255,255,255,0.03);
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center;
-        }
-        .advanced-icon { font-size: 2em; margin-bottom: 10px; opacity: 0.5; }
-        .advanced-title { font-weight: 600; margin-bottom: 5px; }
-        .advanced-desc { font-size: 0.8em; color: rgba(255,255,255,0.4); }
-        
-        /* Loading */
-        .loading-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-        .loading-content {
-            background: #1a1a2e;
-            padding: 40px 60px;
-            border-radius: 16px;
-            text-align: center;
-        }
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid rgba(255,255,255,0.1);
-            border-top-color: #e94560;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        
-        /* 响应式 */
-        @media (max-width: 900px) {
-            .main-grid { grid-template-columns: 1fr; }
-            .diagnosis-grid { grid-template-columns: 1fr; }
-            .advanced-grid { grid-template-columns: 1fr; }
-        }
-    </style>
+    </script>
+    <title>Ad-Oracle Pro | AI 广告素材智能诊断</title>
 </head>
-<body>
-    <div class="container">
-        <h1>🔮 Ad-Oracle Pro</h1>
-        <p class="subtitle">广告素材智能诊断 + 文案生成一体化工具</p>
-        
-        <div class="main-grid">
-            <!-- 左侧输入区 -->
-            <div class="input-panel">
-                <div class="section-title"><span class="icon">📷</span> 上传广告图片</div>
-                <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
-                    <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
-                    <div class="upload-icon">📁</div>
-                    <div class="upload-text">点击或拖拽上传图片<br>JPG / PNG / WebP</div>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark flex flex-col fixed h-full transition-colors duration-300">
+            <div class="p-6 flex items-center gap-3">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-xl">insights</span>
                 </div>
-                
-                <div class="section-title"><span class="icon">✏️</span> 产品信息</div>
-                <div class="input-group">
-                    <label>产品名称</label>
-                    <input type="text" id="product-name" placeholder="如：智能保温杯">
-                </div>
-                <div class="input-group">
-                    <label>核心卖点</label>
-                    <textarea id="selling-points" placeholder="如：12小时保温、智能显温、304不锈钢"></textarea>
-                </div>
-                
-                <div class="section-title"><span class="icon">🎯</span> 目标平台</div>
-                <div class="platform-select">
-                    <div class="platform-btn active" data-platform="xiaohongshu">小红书</div>
-                    <div class="platform-btn" data-platform="douyin">抖音</div>
-                    <div class="platform-btn" data-platform="wechat">微信</div>
-                    <div class="platform-btn" data-platform="google">Google</div>
-                    <div class="platform-btn" data-platform="meta">Meta</div>
-                    <div class="platform-btn" data-platform="tiktok">TikTok</div>
-                </div>
-                
-                <button class="analyze-btn" onclick="startAnalysis()">🔍 开始分析</button>
+                <h1 class="text-xl font-bold tracking-tight">Ad-Oracle Pro</h1>
             </div>
-            
-            <!-- 右侧结果区 -->
-            <div class="result-panel">
-                <!-- 图片诊断模块 -->
-                <div class="module-card">
-                    <div class="module-header">
-                        <span class="icon">🖼️</span>
-                        <span class="title">图片诊断模块</span>
-                        <span class="badge badge-ready">部分可用</span>
-                    </div>
-                    <div class="module-content">
-                        <div class="diagnosis-grid">
-                            <!-- 热力图 -->
-                            <div class="heatmap-area">
-                                <div class="heatmap-placeholder">
-                                    <div class="icon">🔥</div>
-                                    <div>视觉热力图 (Saliency)</div>
-                                    <div style="font-size:0.8em;margin-top:8px">即将上线</div>
-                                </div>
-                            </div>
-                            <!-- 评分 -->
-                            <div class="scores-area">
-                                <div class="score-item">
-                                    <div class="score-label">注意力</div>
-                                    <div class="score-bar"><div class="score-fill" id="score-attention" style="width:0%;background:#e94560"></div></div>
-                                    <div class="score-value" id="score-attention-val">--</div>
-                                </div>
-                                <div class="score-item">
-                                    <div class="score-label">关联度</div>
-                                    <div class="score-bar"><div class="score-fill" id="score-relevance" style="width:0%;background:#f39c12"></div></div>
-                                    <div class="score-value" id="score-relevance-val">--</div>
-                                </div>
-                                <div class="score-item">
-                                    <div class="score-label">美学</div>
-                                    <div class="score-bar"><div class="score-fill" id="score-aesthetics" style="width:0%;background:#10b981"></div></div>
-                                    <div class="score-value" id="score-aesthetics-val">--</div>
-                                </div>
-                                <div class="suggestions" id="suggestions">
-                                    <!-- 建议内容动态生成 -->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 文案生成模块 -->
-                <div class="module-card">
-                    <div class="module-header">
-                        <span class="icon">✍️</span>
-                        <span class="title">文案生成模块</span>
-                        <span class="badge badge-ready">可用</span>
-                    </div>
-                    <div class="module-content">
-                        <div class="copywriting-tabs" id="copy-tabs">
-                            <div class="copy-tab active" data-tab="xiaohongshu">小红书</div>
-                            <div class="copy-tab" data-tab="douyin">抖音</div>
-                            <div class="copy-tab" data-tab="wechat">微信</div>
-                            <div class="copy-tab" data-tab="google">Google</div>
-                            <div class="copy-tab" data-tab="meta">Meta</div>
-                            <div class="copy-tab" data-tab="tiktok">TikTok</div>
-                        </div>
-                        <div class="copywriting-content">
-                            <button class="copy-btn" onclick="copyCopywriting()">📋 复制</button>
-                            <div class="copy-text" id="copy-text">上传图片并点击"开始分析"生成文案...</div>
-                        </div>
-                        <div class="psychology-tags" id="psychology-tags">
-                            <!-- 心理学标签动态生成 -->
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Viral Score -->
-                <div class="module-card">
-                    <div class="module-header">
-                        <span class="icon">📈</span>
-                        <span class="title">Viral Score</span>
-                        <span class="badge badge-soon">即将上线</span>
-                    </div>
-                    <div class="module-content">
-                        <div class="viral-score-area">
-                            <div class="viral-score-circle" style="--score-deg: 0deg">
-                                <div class="viral-score-inner">
-                                    <div class="viral-score-value" id="viral-score">--</div>
-                                    <div class="viral-score-label">传播力</div>
-                                </div>
-                            </div>
-                            <div class="viral-breakdown">
-                                <div class="viral-item">
-                                    <div class="viral-item-label">情绪强度</div>
-                                    <div class="viral-item-bar"><div class="viral-item-fill" style="width:0%"></div></div>
-                                    <div class="viral-item-value">--</div>
-                                </div>
-                                <div class="viral-item">
-                                    <div class="viral-item-label">标题吸引力</div>
-                                    <div class="viral-item-bar"><div class="viral-item-fill" style="width:0%"></div></div>
-                                    <div class="viral-item-value">--</div>
-                                </div>
-                                <div class="viral-item">
-                                    <div class="viral-item-label">稀缺性</div>
-                                    <div class="viral-item-bar"><div class="viral-item-fill" style="width:0%"></div></div>
-                                    <div class="viral-item-value">--</div>
-                                </div>
-                                <div class="viral-item">
-                                    <div class="viral-item-label">社交货币</div>
-                                    <div class="viral-item-bar"><div class="viral-item-fill" style="width:0%"></div></div>
-                                    <div class="viral-item-value">--</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 情绪热力图 -->
-                <div class="module-card">
-                    <div class="module-header">
-                        <span class="icon">🎭</span>
-                        <span class="title">情绪热力图 (Emotion Heatmap)</span>
-                        <span class="badge badge-soon">即将上线</span>
-                    </div>
-                    <div class="module-content">
-                        <div class="emotion-heatmap-placeholder">
-                            🌈 逐词情绪标注，可视化情绪曲线
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 高级功能 -->
-                <div class="module-card">
-                    <div class="module-header">
-                        <span class="icon">⚡</span>
-                        <span class="title">高级功能</span>
-                        <span class="badge badge-soon">即将上线</span>
-                    </div>
-                    <div class="module-content">
-                        <div class="advanced-grid">
-                            <div class="advanced-item">
-                                <div class="advanced-icon">⚖️</div>
-                                <div class="advanced-title">合规审查</div>
-                                <div class="advanced-desc">金融/医疗敏感词检测</div>
-                            </div>
-                            <div class="advanced-item">
-                                <div class="advanced-icon">📋</div>
-                                <div class="advanced-title">平台规则检测</div>
-                                <div class="advanced-desc">FB 20%文本、尺寸检测</div>
-                            </div>
-                            <div class="advanced-item">
-                                <div class="advanced-icon">⚔️</div>
-                                <div class="advanced-title">Copy Battle</div>
-                                <div class="advanced-desc">文案 PK，用户投票</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <nav class="flex-1 px-4 space-y-1">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/10 text-primary font-medium" href="#">
+                    <span class="material-symbols-outlined text-2xl">dashboard</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+                    <span class="material-symbols-outlined text-2xl">image_search</span>
+                    <span>Image Diagnosis</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+                    <span class="material-symbols-outlined text-2xl">edit_note</span>
+                    <span>Copy Gen</span>
+                </a>
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+                    <span class="material-symbols-outlined text-2xl">compare</span>
+                    <span>Comparison</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                <a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" href="#">
+                    <span class="material-symbols-outlined text-2xl">settings</span>
+                    <span>Settings</span>
+                </a>
             </div>
-        </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 ml-64 p-8">
+            <!-- Hero Section -->
+            <section class="max-w-6xl mx-auto mb-8">
+                <div class="flex flex-col gap-2">
+                    <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                        AI 广告素材智能诊断
+                    </h2>
+                    <p class="text-lg text-slate-600 dark:text-slate-400 max-w-2xl">
+                        上传广告图片，AI 即刻分析视觉表现力，并自动生成多平台文案变体
+                    </p>
+                </div>
+            </section>
+
+            <!-- Diagnostic Interface -->
+            <section class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Upload & Inputs -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Upload Area -->
+                    <div class="bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center hover:border-primary transition-colors cursor-pointer group" id="upload-area" onclick="document.getElementById('file-input').click()">
+                        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+                        <div class="flex flex-col items-center gap-3">
+                            <div class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                <span class="material-symbols-outlined text-3xl">cloud_upload</span>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white">上传广告图片</h3>
+                                <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">JPG / PNG / WebP</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Fields -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">产品名称</label>
+                            <input class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500" placeholder="如：智能保温杯" type="text" id="product-name">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300">核心卖点</label>
+                            <textarea class="w-full h-24 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500" placeholder="如：12小时保温、智能显温、304不锈钢" id="selling-points"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Platform Selection -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-5">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">目标平台</label>
+                        <div class="flex flex-wrap gap-2" id="platform-select">
+                            <button class="platform-btn active px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-white transition-all" data-platform="xiaohongshu">小红书</button>
+                            <button class="platform-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary hover:text-white transition-all" data-platform="douyin">抖音</button>
+                            <button class="platform-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary hover:text-white transition-all" data-platform="wechat">微信</button>
+                            <button class="platform-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary hover:text-white transition-all" data-platform="google">Google</button>
+                            <button class="platform-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary hover:text-white transition-all" data-platform="meta">Meta</button>
+                            <button class="platform-btn px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary hover:text-white transition-all" data-platform="tiktok">TikTok</button>
+                        </div>
+                    </div>
+
+                    <!-- Main CTA -->
+                    <button class="w-full bg-primary hover:bg-primary/90 text-white text-base font-bold py-4 px-6 rounded-xl shadow-lg shadow-primary/25 flex items-center justify-center gap-2 transition-all active:scale-[0.98]" onclick="startAnalysis()" id="analyze-btn">
+                        <span class="material-symbols-outlined">bolt</span>
+                        开始 AI 分析
+                    </button>
+                </div>
+
+                <!-- Right Column: Results -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Image Diagnosis Module -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">image_search</span>
+                                <span class="font-bold">图片诊断</span>
+                            </div>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">可用</span>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Saliency Heatmap Placeholder -->
+                            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-8 flex flex-col items-center justify-center min-h-[180px]">
+                                <span class="material-symbols-outlined text-4xl text-slate-300 dark:text-slate-600 mb-2">local_fire_department</span>
+                                <p class="text-slate-400 dark:text-slate-500 text-sm">视觉热力图 (Saliency)</p>
+                                <p class="text-slate-300 dark:text-slate-600 text-xs mt-1">即将上线</p>
+                            </div>
+                            <!-- Scores -->
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-16 text-sm text-slate-500 dark:text-slate-400">注意力</span>
+                                    <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                        <div class="h-full bg-red-500 rounded-full transition-all duration-500" id="score-attention" style="width:0%"></div>
+                                    </div>
+                                    <span class="w-8 text-right font-bold text-sm" id="score-attention-val">--</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-16 text-sm text-slate-500 dark:text-slate-400">关联度</span>
+                                    <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                        <div class="h-full bg-amber-500 rounded-full transition-all duration-500" id="score-relevance" style="width:0%"></div>
+                                    </div>
+                                    <span class="w-8 text-right font-bold text-sm" id="score-relevance-val">--</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="w-16 text-sm text-slate-500 dark:text-slate-400">美学</span>
+                                    <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                        <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" id="score-aesthetics" style="width:0%"></div>
+                                    </div>
+                                    <span class="w-8 text-right font-bold text-sm" id="score-aesthetics-val">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Suggestions -->
+                        <div class="px-5 pb-5" id="suggestions-container" style="display:none">
+                            <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">改进建议</h4>
+                            <div class="space-y-2" id="suggestions"></div>
+                        </div>
+                    </div>
+
+                    <!-- Copywriting Module -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">edit_note</span>
+                                <span class="font-bold">文案生成</span>
+                            </div>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">可用</span>
+                        </div>
+                        <div class="p-5">
+                            <!-- Platform Tabs -->
+                            <div class="flex flex-wrap gap-2 mb-4" id="copy-tabs">
+                                <button class="copy-tab active px-3 py-1.5 rounded-lg text-xs font-medium bg-primary text-white" data-tab="xiaohongshu">小红书</button>
+                                <button class="copy-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400" data-tab="douyin">抖音</button>
+                                <button class="copy-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400" data-tab="wechat">微信</button>
+                                <button class="copy-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400" data-tab="google">Google</button>
+                                <button class="copy-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400" data-tab="meta">Meta</button>
+                                <button class="copy-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400" data-tab="tiktok">TikTok</button>
+                            </div>
+                            <!-- Copy Content -->
+                            <div class="relative bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 min-h-[120px]">
+                                <button class="absolute top-3 right-3 px-3 py-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg text-xs font-medium hover:bg-primary hover:text-white transition-all" onclick="copyCopywriting()">
+                                    <span class="material-symbols-outlined text-sm align-middle mr-1">content_copy</span>复制
+                                </button>
+                                <pre class="text-sm whitespace-pre-wrap font-sans leading-relaxed pr-16" id="copy-text">上传图片并点击"开始分析"生成文案...</pre>
+                            </div>
+                            <!-- Psychology Tags -->
+                            <div class="flex flex-wrap gap-2 mt-4" id="psychology-tags"></div>
+                        </div>
+                    </div>
+
+                    <!-- Viral Score (Coming Soon) -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden opacity-60">
+                        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">trending_up</span>
+                                <span class="font-bold">Viral Score</span>
+                            </div>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">即将上线</span>
+                        </div>
+                        <div class="p-5 flex items-center gap-8">
+                            <div class="w-28 h-28 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-slate-400" id="viral-score">--</div>
+                                    <div class="text-xs text-slate-400">传播力</div>
+                                </div>
+                            </div>
+                            <div class="flex-1 space-y-2">
+                                <div class="flex items-center gap-3 text-sm">
+                                    <span class="w-20 text-slate-500">情绪强度</span>
+                                    <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                                    <span class="w-6 text-right text-slate-400">--</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-sm">
+                                    <span class="w-20 text-slate-500">标题吸引力</span>
+                                    <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                                    <span class="w-6 text-right text-slate-400">--</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-sm">
+                                    <span class="w-20 text-slate-500">稀缺性</span>
+                                    <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                                    <span class="w-6 text-right text-slate-400">--</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-sm">
+                                    <span class="w-20 text-slate-500">社交货币</span>
+                                    <div class="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full"></div>
+                                    <span class="w-6 text-right text-slate-400">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Emotion Heatmap (Coming Soon) -->
+                    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden opacity-60">
+                        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-primary">mood</span>
+                                <span class="font-bold">情绪热力图</span>
+                            </div>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">即将上线</span>
+                        </div>
+                        <div class="p-8 text-center text-slate-400">
+                            <span class="material-symbols-outlined text-3xl mb-2">gradient</span>
+                            <p>逐词情绪标注，可视化情绪曲线</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
     </div>
-    
-    <!-- Loading -->
-    <div class="loading-overlay" id="loading">
-        <div class="loading-content">
-            <div class="spinner"></div>
-            <div>AI 正在分析中...</div>
+
+    <!-- Loading Overlay -->
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center" id="loading" style="display:none">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center shadow-2xl">
+            <div class="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-slate-700 dark:text-slate-300 font-medium">AI 正在分析中...</p>
         </div>
     </div>
 
@@ -512,54 +285,62 @@
         let uploadedImage = null;
         let currentPlatform = 'xiaohongshu';
         let analysisResult = null;
-        
-        // 平台选择
+
+        // Platform selection
         document.querySelectorAll('.platform-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+                document.querySelectorAll('.platform-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-primary', 'text-white');
+                    b.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-400');
+                });
+                btn.classList.add('active', 'bg-primary', 'text-white');
+                btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-400');
                 currentPlatform = btn.dataset.platform;
             });
         });
-        
-        // 文案标签切换
+
+        // Copy tabs
         document.querySelectorAll('.copy-tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.copy-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
+                document.querySelectorAll('.copy-tab').forEach(t => {
+                    t.classList.remove('active', 'bg-primary', 'text-white');
+                    t.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-400');
+                });
+                tab.classList.add('active', 'bg-primary', 'text-white');
+                tab.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-400');
                 if (analysisResult && analysisResult.copywriting[tab.dataset.tab]) {
                     document.getElementById('copy-text').textContent = analysisResult.copywriting[tab.dataset.tab];
                 }
             });
         });
-        
-        // 图片上传
+
+        // Image upload
         function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            
+
             const reader = new FileReader();
             reader.onload = (e) => {
                 uploadedImage = e.target.result;
                 const uploadArea = document.getElementById('upload-area');
-                uploadArea.classList.add('has-image');
-                uploadArea.innerHTML = `<img src="${uploadedImage}" alt="上传的图片">`;
+                uploadArea.innerHTML = `<img src="${uploadedImage}" alt="上传的图片" class="max-h-40 rounded-lg mx-auto">`;
             };
             reader.readAsDataURL(file);
         }
-        
-        // 开始分析
+
+        // Start analysis
         async function startAnalysis() {
             const productName = document.getElementById('product-name').value;
             const sellingPoints = document.getElementById('selling-points').value;
-            
+
             if (!uploadedImage) {
                 alert('请先上传广告图片');
                 return;
             }
-            
+
             document.getElementById('loading').style.display = 'flex';
-            
+            document.getElementById('analyze-btn').disabled = true;
+
             try {
                 const response = await fetch('/api/analyze', {
                     method: 'POST',
@@ -571,61 +352,68 @@
                         platform: currentPlatform
                     })
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.error) {
                     alert('错误: ' + data.error);
                     return;
                 }
-                
+
                 analysisResult = data;
                 renderResults(data);
-                
+
             } catch (error) {
                 alert('请求失败: ' + error.message);
             } finally {
                 document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyze-btn').disabled = false;
             }
         }
-        
-        // 渲染结果
+
+        // Render results
         function renderResults(data) {
-            // 评分
-            const scores = data.scores;
-            animateScore('attention', scores.attention);
-            animateScore('relevance', scores.relevance);
-            animateScore('aesthetics', scores.aesthetics);
-            
-            // 建议
-            const suggestionsHtml = data.suggestions.map(s => 
-                `<div class="suggestion-item">${s}</div>`
-            ).join('');
-            document.getElementById('suggestions').innerHTML = suggestionsHtml;
-            
-            // 文案
+            // Scores
+            animateScore('attention', data.scores.attention);
+            animateScore('relevance', data.scores.relevance);
+            animateScore('aesthetics', data.scores.aesthetics);
+
+            // Suggestions
+            const suggestionsContainer = document.getElementById('suggestions-container');
+            const suggestionsDiv = document.getElementById('suggestions');
+            if (data.suggestions && data.suggestions.length > 0) {
+                suggestionsContainer.style.display = 'block';
+                suggestionsDiv.innerHTML = data.suggestions.map(s =>
+                    `<div class="bg-primary/5 border-l-3 border-primary rounded-r-lg px-4 py-2 text-sm">${s}</div>`
+                ).join('');
+            }
+
+            // Copywriting
             document.getElementById('copy-text').textContent = data.copywriting[currentPlatform];
-            
-            // 心理学标签
-            const psyTagsHtml = data.psychology.map(p => 
-                `<div class="psy-tag">${p}</div>`
-            ).join('');
-            document.getElementById('psychology-tags').innerHTML = psyTagsHtml;
+
+            // Psychology tags
+            const psyTagsDiv = document.getElementById('psychology-tags');
+            if (data.psychology && data.psychology.length > 0) {
+                psyTagsDiv.innerHTML = data.psychology.map(p =>
+                    `<span class="px-3 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full text-xs font-medium">${p}</span>`
+                ).join('');
+            }
         }
-        
+
         function animateScore(type, value) {
             const bar = document.getElementById(`score-${type}`);
             const val = document.getElementById(`score-${type}-val`);
             bar.style.width = value + '%';
             val.textContent = value;
         }
-        
+
         function copyCopywriting() {
             const text = document.getElementById('copy-text').textContent;
             navigator.clipboard.writeText(text).then(() => {
-                const btn = document.querySelector('.copy-btn');
-                btn.textContent = '✅ 已复制';
-                setTimeout(() => btn.textContent = '📋 复制', 1500);
+                const btn = document.querySelector('.copy-tab.active');
+                const originalText = btn.textContent;
+                btn.textContent = '已复制!';
+                setTimeout(() => btn.textContent = originalText, 1500);
             });
         }
     </script>

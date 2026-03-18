@@ -1,63 +1,45 @@
-# Ad-Oracle Pro - 广告素材智能诊断
+# Ad-Oracle Pro V2
 
-Vercel 部署版本
+AI 广告素材智能诊断工具 - 新版 UI
 
-## 功能模块
+## 功能
 
-### ✅ 已实现
-- 图片诊断：评分（注意力/关联度/美学）+ 改进建议
-- 文案生成：6 平台多语言文案变体
+- ✅ 图片诊断（评分 + 建议）
+- ✅ 文案生成（6平台变体：小红书/抖音/微信/Google/Meta/TikTok）
+- 🔥 视觉热力图 — 即将上线
+- 📈 Viral Score — 即将上线
+- 🎭 情绪热力图 — 即将上线
 
-### 🚧 即将上线
-- 视觉热力图 (Saliency)
-- Viral Score 传播力评分
-- 情绪热力图 (Emotion Heatmap)
-- 合规审查
-- 平台规则检测
-- Copy Battle 文案 PK
+## 部署
 
-## 部署步骤
-
-### 1. 下载项目文件
-
+### 1. 下载
 ```bash
-scp -r ubuntu@18.226.169.159:/home/ubuntu/.openclaw/workspace/ad-oracle-vercel ./ad-oracle
+scp ubuntu@18.226.169.159:/home/ubuntu/.openclaw/workspace/ad-oracle-pro-v2.tar.gz ./
 ```
 
-### 2. 在 Vercel 部署
-
-1. 访问 [vercel.com](https://vercel.com) 并登录
-2. 点击 "New Project"
-3. 选择 "Import Git Repository" 或直接拖拽 `ad-oracle` 文件夹
-4. 在部署前，点击 "Environment Variables" 添加：
-   - **Name**: `ANTHROPIC_API_KEY`
-   - **Value**: `你的中转站 API Key`
-5. 点击 "Deploy"
-
-### 3. 完成！
-
-部署后会得到一个类似 `https://ad-oracle.vercel.app` 的网址。
-
-## 本地测试
-
+### 2. 解压
 ```bash
-cd ad-oracle
-npx vercel dev
+tar -xzvf ad-oracle-pro-v2.tar.gz
+cd ad-oracle-pro-v2
 ```
 
-## 项目结构
-
-```
-ad-oracle-vercel/
-├── index.html       # 前端页面（包含所有功能模块）
-├── api/
-│   └── analyze.js   # Serverless API（调用 Claude）
-├── vercel.json      # Vercel 配置
-└── README.md        # 说明文档
+### 3. 推送到 GitHub
+```bash
+git init
+git add .
+git commit -m "Initial commit: Ad-Oracle Pro V2"
+git remote add origin https://github.com/YOUR_USERNAME/ad-oracle-pro-v2.git
+git push -u origin main
 ```
 
-## 注意事项
+### 4. Vercel 部署
+1. 在 Vercel 导入 GitHub 仓库
+2. 添加环境变量：
+   - Name: `ANTHROPIC_API_KEY`
+   - Value: `sk-JEFckRyccQFxSaGQi4Drj0w49Op0CrTFDuf2oJEAAMLwSXjG`
 
-- API Key 存储在 Vercel 环境变量中，不会暴露给前端
-- 使用 Claude 模型进行图片分析和文案生成
-- 免费版 Vercel 有请求限制，Demo 足够用
+## 技术栈
+
+- 前端：Tailwind CSS + 原生 JavaScript
+- 后端：Vercel Serverless Functions
+- AI：Claude API（通过中转站 api.zhongzhuan.win）

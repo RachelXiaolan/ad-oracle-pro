@@ -1,0 +1,13 @@
+{
+  "name": "ad-oracle-pro",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AI 广告素材智能诊断 - Docker 版",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
